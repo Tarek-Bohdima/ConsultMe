@@ -17,6 +17,10 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
     commonExtension.apply {
         compileSdk = 37
+        // Compile against the android-37.1 minor platform revision. Compose
+        // 1.13.0 (BOM 2026.11.01) requires consumers to compile against 37.1+
+        // via AAR metadata; targetSdk stays 37 (compile-only bump).
+        compileSdkMinor = 1
         defaultConfig.minSdk = 26
         compileOptions.apply {
             sourceCompatibility = JavaVersion.VERSION_17
