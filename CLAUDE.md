@@ -52,7 +52,7 @@ Lint baselines (`<module>/lint-baseline.xml`) exist per module; regenerate with 
 - **Toolchain**: `jvmToolchain(17)`, JVM target 17, `freeCompilerArgs = ["-Xcontext-parameters"]` — set by the convention plugins. The Gradle *daemon* itself runs on JDK 21 (`gradle/gradle-daemon-jvm.properties`, Daemon JVM criteria); that is the JVM Gradle runs on, separate from the JDK 17 compile toolchain. CI installs both (setup-java 17 + 21); locally the daemon auto-provisions 21 via the file's foojay URLs if the launcher JDK differs.
 - **DI**: Hilt + KSP, applied via `consultme.android.hilt`. The convention adds `hilt-android` impl + `hilt-compiler` on `ksp`, `kspAndroidTest`, and `kspTest` (KSP 2.3.10+ no longer propagates the global `ksp(...)` to test variants); don't redeclare them per module.
 - **Compose**: BOM-managed via `consultme.android.compose` (Compose BOM + ui/graphics/tooling-preview/material3). The convention enables `buildFeatures.compose`. `buildConfig`, `aidl`, `renderScript`, `shaders` are turned off everywhere by the library/application conventions.
-- **SDKs**: `compileSdk = 37`, `targetSdk = 37`, `minSdk = 26` (set by the conventions).
+- **SDKs**: `compileSdk = 37` + `compileSdkMinor = 1` (compiles against android-37.1; Compose 1.13.0 / BOM 2026.11.01 requires 37.1+ via AAR metadata), `targetSdk = 37`, `minSdk = 26` (set by the conventions).
 
 ## Dependency management
 
