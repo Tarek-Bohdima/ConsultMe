@@ -13,26 +13,15 @@ updates:
       prefix: "chore"
       include: "scope"
 
-    # All Phase 9 ignore entries (AGP semver-major + Hilt 2.59+) lifted in
-    # the Phase 9 PR. Dependabot is now free to bump these along with the
-    # rest of the gradle-and-plugins group.
-    ignore:
-      # (KSP 2.3.10/2.3.11 were pinned here while androidTest codegen looked
-      # broken. Root cause was a config gap on our side, not a KSP bug: KSP
-      # 2.3.10 defaults ksp.allow.all.target.configuration to false, so the
-      # global ksp(...) no longer propagates to test variants. Fixed in #265 by
-      # declaring kspAndroidTest/kspTest in the Hilt convention. Ignore lifted.
-      # See google/ksp#3050.)
-      # Kotlin >= 2.4 held: it's a coordinated kotlin+ksp+hilt migration (issue
-      # #185), still blocked on all three fronts — no Kotlin-2.4 KSP exists
-      # (google/ksp#2965), Hilt 2.60.1 still caps kotlin-metadata-jvm at 2.3.0, and
-      # CodeQL 2.26.x doesn't yet support Kotlin 2.4.10 (CI CodeQL fails to extract
-      # it). The `>=2.4.0` guard scopes this to Kotlin only; org.jetbrains.kotlinx.*
-      # (coroutines 1.x, kover 0.x) stay unaffected. Revisit as its own pre-release
-      # PR once KSP 2.4.x ships, a Hilt release bumps bundled metadata to 2.4, and
-      # CodeQL supports 2.4.10.
-      - dependency-name: "org.jetbrains.kotlin*"
-        versions: [">=2.4.0"]
+    # No active ignore rules — all historical pins have been lifted:
+    #  - Phase 9 (AGP semver-major + Hilt 2.59+): lifted in the Phase 9 PR.
+    #  - KSP 2.3.10/2.3.11: lifted in #265 (a config gap, not a KSP bug — the
+    #    fix was kspAndroidTest/kspTest in the Hilt convention; see google/ksp#3050).
+    #  - Kotlin >=2.4: lifted when the Kotlin 2.4/2.5 migration landed (issue #185).
+    #    KSP2 (2.3.x) compiles Kotlin 2.5 without the old exact-match rule, and
+    #    Hilt 2.61's metadata ceiling is raised via a kotlin-metadata-jvm
+    #    resolutionStrategy.force in the consultme.android.hilt convention.
+    # Dependabot now bumps every Gradle dependency freely.
 
     # Group related dependency updates into single pull requests
     groups:
