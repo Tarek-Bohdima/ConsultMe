@@ -13,15 +13,22 @@ updates:
       prefix: "chore"
       include: "scope"
 
-    # No active ignore rules — all historical pins have been lifted:
-    #  - Phase 9 (AGP semver-major + Hilt 2.59+): lifted in the Phase 9 PR.
-    #  - KSP 2.3.10/2.3.11: lifted in #265 (a config gap, not a KSP bug — the
-    #    fix was kspAndroidTest/kspTest in the Hilt convention; see google/ksp#3050).
-    #  - Kotlin >=2.4: lifted when the Kotlin 2.4/2.5 migration landed (issue #185).
-    #    KSP2 (2.3.x) compiles Kotlin 2.5 without the old exact-match rule, and
-    #    Hilt 2.61's metadata ceiling is raised via a kotlin-metadata-jvm
-    #    resolutionStrategy.force in the consultme.android.hilt convention.
-    # Dependabot now bumps every Gradle dependency freely.
+    # Phase 9 (AGP semver-major + Hilt 2.59+) and KSP 2.3.10/2.3.11 ignores were
+    # lifted once resolved (the KSP one in #265 — a config gap, not a KSP bug;
+    # see google/ksp#3050). The Kotlin 2.4 migration (#185) landed; the ignore
+    # below was narrowed from >=2.4.0 to >=2.5.0.
+    ignore:
+      # Kotlin >= 2.5 held on CodeQL. The 2.4 migration (#185) shipped: KSP2
+      # (2.3.x) compiles a range of Kotlin versions (not the old KSP1 exact
+      # match), and Hilt 2.61 accepts 2.4 metadata natively. But CodeQL's
+      # java-kotlin extractor supports Kotlin < 2.4.30, so 2.5.x fails CI
+      # ("Kotlin version 2.5.0 is too recent. CodeQL currently supports versions
+      # below 2.4.30"). Dependabot still bumps within the 2.4 line (2.4.22+).
+      # Lift this once CodeQL supports 2.5 (and note Hilt 2.61 would also need a
+      # kotlin-metadata-jvm resolutionStrategy.force until its cap reaches 2.5).
+      # The >=2.5.0 guard scopes to Kotlin only; org.jetbrains.kotlinx.* unaffected.
+      - dependency-name: "org.jetbrains.kotlin*"
+        versions: [">=2.5.0"]
 
     # Group related dependency updates into single pull requests
     groups:

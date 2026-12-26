@@ -58,11 +58,14 @@ Lint baselines (`<module>/lint-baseline.xml`) exist per module; regenerate with 
 
 All versions live in `gradle/libs.versions.toml`. Dependabot is enabled with grouped updates (`androidx`, `kotlin-and-coroutines`, `gradle-and-plugins`, `jetpack-compose`, `testing-libs`).
 
-No active Dependabot ignore rules — Dependabot bumps every Gradle dependency, including Kotlin. History of the lifted pins is in `.github/dependabot.yml`.
+Active ignore rules in `.github/dependabot.yml` (history of lifted pins is in that file). Leave them alone unless doing the corresponding migration:
 
-The **Kotlin 2.4/2.5 migration** (issue #185) landed: Kotlin is on the 2.5 line. Two things make it work and are worth knowing before touching them:
+- `org.jetbrains.kotlin* >= 2.5.0`: held on CodeQL. The 2.4 migration (#185) shipped, but CodeQL's java-kotlin extractor supports Kotlin `< 2.4.30`, so 2.5.x fails CI. Dependabot still bumps within the 2.4 line. Lift once CodeQL supports 2.5 (Hilt 2.61 would then also need a `kotlin-metadata-jvm` force until its metadata cap reaches 2.5).
+
+The **Kotlin 2.4 migration** (issue #185) landed: Kotlin is on the 2.4 line (`2.4.21`). What made it possible, and the ceilings that keep it on 2.4 rather than 2.5 for now:
 - **KSP** is KSP2 (`2.3.x`), which compiles a *range* of Kotlin versions above a minimum — it is not pinned exactly to the compiler line (the old KSP1 rule). So a Kotlin bump does not require a matching KSP major.
-- **Hilt** (2.61) caps its `kotlin-metadata-jvm` at 2.4.0, which rejects Kotlin 2.5 metadata. The `consultme.android.hilt` convention forces `kotlin-metadata-jvm` to the catalog Kotlin version via `resolutionStrategy.force` to lift that ceiling. Remove the force once a Hilt release supports the current Kotlin metadata natively.
+- **Hilt** (2.61) caps its `kotlin-metadata-jvm` at metadata version 2.4.0, so it accepts the Kotlin 2.4 line natively (no override) but rejects 2.5. A Kotlin 2.5 bump needs a `resolutionStrategy.force` on `kotlin-metadata-jvm` until a Hilt release raises that ceiling.
+- **CodeQL** supports Kotlin `< 2.4.30`, so the CI `java-kotlin` extractor handles 2.4.21 but fails on 2.5.x. This is the current hard ceiling on going past 2.4; revisit 2.5 once CodeQL's extractor catches up.
 
 The KSP `2.3.10`/`2.3.11` pin was lifted in #265. Those versions default `ksp.allow.all.target.configuration` to false, so the global `ksp(...)` stops reaching test variants; the fix was declaring `kspAndroidTest`/`kspTest` in `consultme.android.hilt`, not a version pin. See google/ksp#3050.
 
