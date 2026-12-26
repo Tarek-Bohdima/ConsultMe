@@ -13,26 +13,22 @@ updates:
       prefix: "chore"
       include: "scope"
 
-    # All Phase 9 ignore entries (AGP semver-major + Hilt 2.59+) lifted in
-    # the Phase 9 PR. Dependabot is now free to bump these along with the
-    # rest of the gradle-and-plugins group.
+    # Phase 9 (AGP semver-major + Hilt 2.59+) and KSP 2.3.10/2.3.11 ignores were
+    # lifted once resolved (the KSP one in #265 — a config gap, not a KSP bug;
+    # see google/ksp#3050). The Kotlin 2.4 migration (#185) landed; the ignore
+    # below was narrowed from >=2.4.0 to >=2.5.0.
     ignore:
-      # (KSP 2.3.10/2.3.11 were pinned here while androidTest codegen looked
-      # broken. Root cause was a config gap on our side, not a KSP bug: KSP
-      # 2.3.10 defaults ksp.allow.all.target.configuration to false, so the
-      # global ksp(...) no longer propagates to test variants. Fixed in #265 by
-      # declaring kspAndroidTest/kspTest in the Hilt convention. Ignore lifted.
-      # See google/ksp#3050.)
-      # Kotlin >= 2.4 held: it's a coordinated kotlin+ksp+hilt migration (issue
-      # #185), still blocked on all three fronts — no Kotlin-2.4 KSP exists
-      # (google/ksp#2965), Hilt 2.60.1 still caps kotlin-metadata-jvm at 2.3.0, and
-      # CodeQL 2.26.x doesn't yet support Kotlin 2.4.10 (CI CodeQL fails to extract
-      # it). The `>=2.4.0` guard scopes this to Kotlin only; org.jetbrains.kotlinx.*
-      # (coroutines 1.x, kover 0.x) stay unaffected. Revisit as its own pre-release
-      # PR once KSP 2.4.x ships, a Hilt release bumps bundled metadata to 2.4, and
-      # CodeQL supports 2.4.10.
+      # Kotlin >= 2.5 held on CodeQL. The 2.4 migration (#185) shipped: KSP2
+      # (2.3.x) compiles a range of Kotlin versions (not the old KSP1 exact
+      # match), and Hilt 2.61 accepts 2.4 metadata natively. But CodeQL's
+      # java-kotlin extractor supports Kotlin < 2.4.30, so 2.5.x fails CI
+      # ("Kotlin version 2.5.0 is too recent. CodeQL currently supports versions
+      # below 2.4.30"). Dependabot still bumps within the 2.4 line (2.4.22+).
+      # Lift this once CodeQL supports 2.5 (and note Hilt 2.61 would also need a
+      # kotlin-metadata-jvm resolutionStrategy.force until its cap reaches 2.5).
+      # The >=2.5.0 guard scopes to Kotlin only; org.jetbrains.kotlinx.* unaffected.
       - dependency-name: "org.jetbrains.kotlin*"
-        versions: [">=2.4.0"]
+        versions: [">=2.5.0"]
 
     # Group related dependency updates into single pull requests
     groups:

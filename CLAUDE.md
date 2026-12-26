@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ConsultMe is a **Jetpack Compose template** for new Android apps — multi-module, Kotlin-only, with code-quality plumbing (Spotless + ktlint, Android Lint) wired in. Apps generated from this template start by replacing the placeholder content in `:feature-example` (see README.md "How to Rename and Refactor"). Default package is `com.thecompany.consultme` and is expected to be renamed downstream.
 
-**Roadmap and ongoing improvements** live in `docs/IMPROVEMENT_PLAN.md`. Check it before starting non-trivial work. Phases 0-10 are done (archived at the bottom of that doc); the top lists recent work, what's currently deferred/blocked (Kotlin 2.4.x, pinned in `dependabot.yml`), and unscheduled quality bets.
+**Roadmap and ongoing improvements** live in `docs/IMPROVEMENT_PLAN.md`. Check it before starting non-trivial work. Phases 0-10 are done (archived at the bottom of that doc); the top lists recent work (the Kotlin 2.4/2.5 migration, #185, has landed) and unscheduled quality bets.
 
 ## Common commands
 
@@ -58,9 +58,14 @@ Lint baselines (`<module>/lint-baseline.xml`) exist per module; regenerate with 
 
 All versions live in `gradle/libs.versions.toml`. Dependabot is enabled with grouped updates (`androidx`, `kotlin-and-coroutines`, `gradle-and-plugins`, `jetpack-compose`, `testing-libs`).
 
-Active ignore rules in `.github/dependabot.yml`, with rationale in that file and in `docs/IMPROVEMENT_PLAN.md`. Leave them alone unless doing the corresponding migration:
+Active ignore rules in `.github/dependabot.yml` (history of lifted pins is in that file). Leave them alone unless doing the corresponding migration:
 
-- `org.jetbrains.kotlin* >= 2.4.0`: Kotlin 2.4 is a coordinated kotlin + ksp + hilt migration, still blocked on KSP (no 2.4.x line), Hilt metadata, and CodeQL. Tracked in issue #185.
+- `org.jetbrains.kotlin* >= 2.5.0`: held on CodeQL. The 2.4 migration (#185) shipped, but CodeQL's java-kotlin extractor supports Kotlin `< 2.4.30`, so 2.5.x fails CI. Dependabot still bumps within the 2.4 line. Lift once CodeQL supports 2.5 (Hilt 2.61 would then also need a `kotlin-metadata-jvm` force until its metadata cap reaches 2.5).
+
+The **Kotlin 2.4 migration** (issue #185) landed: Kotlin is on the 2.4 line (`2.4.21`). What made it possible, and the ceilings that keep it on 2.4 rather than 2.5 for now:
+- **KSP** is KSP2 (`2.3.x`), which compiles a *range* of Kotlin versions above a minimum — it is not pinned exactly to the compiler line (the old KSP1 rule). So a Kotlin bump does not require a matching KSP major.
+- **Hilt** (2.61) caps its `kotlin-metadata-jvm` at metadata version 2.4.0, so it accepts the Kotlin 2.4 line natively (no override) but rejects 2.5. A Kotlin 2.5 bump needs a `resolutionStrategy.force` on `kotlin-metadata-jvm` until a Hilt release raises that ceiling.
+- **CodeQL** supports Kotlin `< 2.4.30`, so the CI `java-kotlin` extractor handles 2.4.21 but fails on 2.5.x. This is the current hard ceiling on going past 2.4; revisit 2.5 once CodeQL's extractor catches up.
 
 The KSP `2.3.10`/`2.3.11` pin was lifted in #265. Those versions default `ksp.allow.all.target.configuration` to false, so the global `ksp(...)` stops reaching test variants; the fix was declaring `kspAndroidTest`/`kspTest` in `consultme.android.hilt`, not a version pin. See google/ksp#3050.
 
