@@ -1,13 +1,13 @@
 [versions]
 androidGradlePlugin = "9.5.3"
-androidxActivity = "1.13.0"
+androidxActivity = "1.13.1"
 androidxBaselineprofile = "1.5.0"
 androidxBenchmark = "1.5.0"
 androidxComposeBom = "2026.12.00"
 androidxCore = "1.20.0"
 androidxHilt = "1.4.0"
-androidxLifecycle = "2.11.0"
-navigation3 = "1.1.4"
+androidxLifecycle = "2.11.1"
+navigation3 = "1.2.2"
 androidxProfileinstaller = "1.4.1"
 androidxRoom = "2.8.5"
 androidxTestCore = "1.7.0"
@@ -26,7 +26,7 @@ kotlin = "2.4.21"
 kotlinxSerialization = "1.13.0"
 ksp = "2.3.16"
 mockk = "1.14.13" # A recent stable version of MockK
-roborazzi = "1.82.0"   # AGP 9 compatibility starts at 1.56.0 (older 1.x references the removed TestedExtension).
+roborazzi = "1.84.0"   # AGP 9 compatibility starts at 1.56.0 (older 1.x references the removed TestedExtension).
 robolectric = "4.18.1" # Pulled by roborazzi-compose; pinned here so adopters can override.
 turbine = "1.2.1"  # A recent stable version of Turbine
 truth = "1.4.5"    # A recent stable version of Google's Truth
